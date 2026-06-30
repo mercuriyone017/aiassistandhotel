@@ -20,6 +20,7 @@ app = FastAPI()
 # ===== ENVIRONMENT VARIABLES (Railway'da sozlanadi) =====
 VERIFY_TOKEN = os.environ.get("VERIFY_TOKEN", "tojmahal_verify_2026")
 PAGE_ACCESS_TOKEN = os.environ.get("PAGE_ACCESS_TOKEN")  # Instagram/Page access token
+IG_BUSINESS_ACCOUNT_ID = os.environ.get("IG_BUSINESS_ACCOUNT_ID")  # Instagram Business Account ID
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
 IG_API_VERSION = "v21.0"
 
@@ -104,7 +105,10 @@ def generate_ai_response(user_id: str, user_message: str) -> str:
 
 # ===== INSTAGRAM SEND =====
 async def send_instagram_message(recipient_id: str, message_text: str):
-    url = f"https://graph.facebook.com/{IG_API_VERSION}/me/messages"
+    # 'me' o'rniga aniq Instagram Business Account ID ishlatamiz
+    sender_object_id = IG_BUSINESS_ACCOUNT_ID if IG_BUSINESS_ACCOUNT_ID else "me"
+
+    url = f"https://graph.facebook.com/{IG_API_VERSION}/{sender_object_id}/messages"
     params = {"access_token": PAGE_ACCESS_TOKEN}
     payload = {
         "recipient": {"id": recipient_id},
